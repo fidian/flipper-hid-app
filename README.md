@@ -1,57 +1,46 @@
-# HID App
+# HID App for Flipper Zero
 
-This is a standalone version of the HID app Momentum. Thankfully, that project is GPL, so this one is as well.
+Turns a Flipper Zero into a remote control, keyboard and mouse for a computer, phone or tablet. It builds as two apps: **USB Remote** and **Bluetooth Remote**.
 
-## Functionality
+This is the HID app from [Momentum firmware](https://github.com/Next-Flip/Momentum-Firmware), itself based on the [official firmware's](https://github.com/flipperdevices/flipperzero-firmware) app, packaged to run on stock firmware.
 
-![screenshots/keynote.png](Keynote)
+## Install
 
-Keynote - Remote for presentations
+Install [USB Remote](https://lab.flipper.net/apps/hid_usb) or [Bluetooth Remote](https://lab.flipper.net/apps/hid_ble) from the Flipper Apps Catalog, on the web or in the mobile app.
 
-![screenshots/keynote-vertical.png](Keynote Vertical)
+To install a file you built yourself, copy hid_usb.fap to apps/USB or hid_ble.fap to apps/Bluetooth on the SD card.
 
-Keynote Vertical - Alternate remote for presentations
+For Bluetooth, open Bluetooth Remote on the Flipper, then pair with "Control" followed by your Flipper's name. "Bluetooth Unpairing" in the menu forgets every paired device.
 
-![screenshots/keyboard.png](Keyboard)
+## Controls
 
-Keyboard - A functional keyboard, including modifier keys
+Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/flipper-hid-app/tree/master/screenshots). A short press of Back leaves the clicker and jiggler screens.
 
-![screenshots/numpad.png](Numpad)
+- **Keynote, Keynote Vertical**: Arrow keys; OK is Space; Back is Backspace and "back"
+- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again.
+- **Media**: Up/Down volume, Left/Right track, OK play/pause
+- **Apple Music macOS**: Like Media, with Apple Music's own volume shortcuts
+- **Movie**: Up/Down volume, Left/Right arrow keys to seek, OK play/pause
+- **Mouse**: Arrows move, OK left click (hold to drag), Back right click
+- **TikTok / YT Shorts**: Up/Down scroll, Left/Right volume, OK double tap to like, Back pause
+- **Mouse Clicker**: OK start/stop, Up/Down click rate
+- **Mouse Jiggler**: OK start/stop, Left/Right interval
+- **Mouse Jiggler Stealth**: OK start/stop, Up/Down shortest wait, Left/Right longest wait; moves are random
+- **PushToTalk**: Pick a system and meeting app, then hold OK to talk, Back toggles mute. Hold Left for help.
 
-Numpad - Number pad
+The keyboard shows a US layout. The Flipper sends key positions, so a device set to another layout types that layout's characters.
 
-![screenshots/media.png](Media)
+TikTok / YT Shorts works as a mouse, apart from volume. The phone has to accept a mouse.
 
-Media - Media controls
+## Building
 
-![screenshots/apple-music-macos.png](Apple Music macOS)
+Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), then run these in this folder:
 
-Apple Music macOS - Alternate music controls
+- **ufbt update --channel=release** gets the SDK.
+- **ufbt** writes hid_usb.fap and hid_ble.fap to the dist folder.
+- **ufbt lint** checks formatting.
+- **ufbt launch APPSRC=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
 
-![screenshots/movie.png](Movie)
+## License
 
-Movie - Media controls for watching a movie
-
-![screenshots/mouse.png](Mouse)
-
-Mouse - Move the cursor and send clicks
-
-![screenshots/tiktoc-yt-shorts.png](TikToc YT Shorts)
-
-TikToc / YT Shorts - Specialized controls for short-form videos
-
-![screenshots/mouse-clicker.png](Mouse Clicker)
-
-Mouse Clicker - Repeatedly click the mouse after a delay
-
-![screenshots/mouse-jiggler.png](Mouse Jiggler)
-
-Mouse Jiggler - Moves the mouse every few seconds
-
-![screenshots/mouse-jiggler-stealth.png](Mouse Jiggler Stealth)
-
-Mouse Jiggler Stealth - Moves the mouse a random direction and distance after a random time period
-
-![PushToTalk](PushToTalk)
-
-PushToTalk - Controls to unmute your microphone with various services
+[GPL-3.0](https://github.com/fidian/flipper-hid-app/blob/master/LICENSE), the same as the firmware it comes from.
