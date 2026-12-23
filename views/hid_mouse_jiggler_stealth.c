@@ -89,8 +89,8 @@ static void hid_mouse_jiggler_stealth_timer_callback(void* context) {
                     model->min_interval + rand() % (model->max_interval - model->min_interval + 1);
 
                 // Randomize the mouse movement distance and direction
-                int move_x = (rand() % 2001) - 1000; // Randomly between -1000 and 1000
-                int move_y = (rand() % 2001) - 1000; // Randomly between -1000 and 1000
+                int8_t move_x = (rand() % 255) - 127; // -127 to 127, the HID report range
+                int8_t move_y = (rand() % 255) - 127; // -127 to 127, the HID report range
 
                 // Perform the mouse move with the randomized values
                 hid_hal_mouse_move(hid_mouse_jiggler->hid, move_x, move_y);
@@ -106,6 +106,12 @@ static void hid_mouse_jiggler_stealth_timer_callback(void* context) {
 static void hid_mouse_jiggler_stealth_exit_callback(void* context) {
     furi_assert(context);
     HidMouseJigglerStealth* hid_mouse_jiggler = context;
+    // Clear the flag first so a timer callback in progress can't leave the timer running
+    with_view_model(
+        hid_mouse_jiggler->view,
+        HidMouseJigglerStealthModel * model,
+        { model->running = false; },
+        false);
     furi_timer_stop(hid_mouse_jiggler->timer);
 }
 

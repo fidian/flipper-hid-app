@@ -759,14 +759,12 @@ static void hid_ptt_process(HidPushToTalk* hid_ptt, InputEvent* event) {
             } else if(event->type == InputTypeRelease) {
                 if(event->key == InputKeyUp) {
                     model->up_pressed = false;
-                    if(!model->ptt_pressed) {
-                        hid_hal_consumer_key_release(hid_ptt->hid, HID_CONSUMER_VOLUME_INCREMENT);
-                    }
+                    // Always release: PTT may have started while volume was held
+                    hid_hal_consumer_key_release(hid_ptt->hid, HID_CONSUMER_VOLUME_INCREMENT);
                 } else if(event->key == InputKeyDown) {
                     model->down_pressed = false;
-                    if(!model->ptt_pressed) {
-                        hid_hal_consumer_key_release(hid_ptt->hid, HID_CONSUMER_VOLUME_DECREMENT);
-                    }
+                    // Always release: PTT may have started while volume was held
+                    hid_hal_consumer_key_release(hid_ptt->hid, HID_CONSUMER_VOLUME_DECREMENT);
                 } else if(event->key == InputKeyLeft) {
                     model->left_pressed = false;
                 } else if(event->key == InputKeyRight) {

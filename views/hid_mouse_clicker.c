@@ -134,7 +134,8 @@ static bool hid_mouse_clicker_input_callback(InputEvent* event, void* context) {
         {
             switch(event->key) {
             case InputKeyOk:
-                model->running = !model->running;
+                // Holding OK must not keep toggling
+                if(event->type != InputTypeRepeat) model->running = !model->running;
                 consumed = true;
                 break;
             case InputKeyUp:

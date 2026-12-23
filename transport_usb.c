@@ -31,7 +31,7 @@ void hid_hal_consumer_key_release(Hid* instance, uint16_t event) {
 
 void hid_hal_consumer_key_release_all(Hid* instance) {
     furi_assert(instance);
-    furi_hal_hid_kb_release_all();
+    furi_hal_hid_consumer_key_release_all();
 }
 
 void hid_hal_mouse_move(Hid* instance, int8_t dx, int8_t dy) {
