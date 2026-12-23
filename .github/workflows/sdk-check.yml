@@ -1,0 +1,14 @@
+name: Weekly SDK check
+
+# Separate from build.yml because GitHub disables a workflow that has a
+# schedule after 60 days without commits, which also stops push and PR builds.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml

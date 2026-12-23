@@ -1,41 +1,36 @@
-name: "FAP: Build for multiple SDK sources"
-# This will build your app for dev and release channels on GitHub. 
-# It will also build your app every day to make sure it's up to date with the latest SDK changes.
-# See https://github.com/marketplace/actions/build-flipper-application-package-fap for more information
+name: Build
 
 on:
   push:
-    ## put your main branch name under "branches"
-    #branches: 
-    #  - master 
   pull_request:
-  schedule: 
-    # do a build every day
-    - cron: "1 1 * * *"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  ufbt-build:
+  build:
+    name: ${{ matrix.channel }} SDK
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        include:
-          - name: dev channel
-            sdk-channel: dev
-          - name: release channel
-            sdk-channel: release
-          # You can add unofficial channels here. See ufbt action docs for more info.
-    name: 'ufbt: Build for ${{ matrix.name }}'
+        channel: [release, dev]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Build with ufbt
-        uses: flipperdevices/flipperzero-ufbt-action@v0.1
-        id: build-app
+      - uses: actions/checkout@v7
         with:
-          sdk-channel: ${{ matrix.sdk-channel }}
-      - name: Upload app artifacts
-        uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - name: Install ufbt and the SDK
+        run: |
+          pipx install ufbt
+          ufbt update --channel=${{ matrix.channel }}
+      - name: Check formatting
+        run: ufbt lint
+      - name: Build
+        run: ufbt
+      - uses: actions/upload-artifact@v7
         with:
-          # See ufbt action docs for other output variables
-          name: ${{ github.event.repository.name }}-${{ steps.build-app.outputs.suffix }}
-          path: ${{ steps.build-app.outputs.fap-artifacts }}
+          name: flipper-hid-app-${{ matrix.channel }}
+          path: dist/*.fap
+          if-no-files-found: error
