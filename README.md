@@ -10,15 +10,19 @@ Install [USB Remote](https://lab.flipper.net/apps/hid_usb) or [Bluetooth Remote]
 
 To install a file you built yourself, copy hid_usb.fap to apps/USB or hid_ble.fap to apps/Bluetooth on the SD card.
 
-For Bluetooth, open Bluetooth Remote on the Flipper, then pair with "Control" followed by your Flipper's name. "Bluetooth Unpairing" in the menu forgets every paired device.
+For Bluetooth, open Bluetooth Remote on the Flipper, then pair with "Remote" followed by your Flipper's name. "Bluetooth Unpairing" in the menu forgets every paired device.
+
+Version 1.2 shows up as a new Bluetooth device: remove the old "Control" entry from your phone or computer and pair again.
 
 ## Controls
 
 Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/flipper-hid-app/tree/master/screenshots). A short press of Back leaves the clicker and jiggler screens.
 
-- **Keynote, Keynote Vertical**: Arrow keys; OK is Space; Back is Backspace and "back"
+- **Keynote, Keynote Vertical**: Left/Right previous/next slide, Up/Down volume, OK is Space, Back is Backspace and "back"
+- **Reveal**: For [reveal.js](https://revealjs.com/). Arrow keys, including Up/Down for vertical slides; OK is Space; Back is Backspace and "back". Hold Up for full screen, Down for a black screen, Left for Esc (overview).
 - **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again.
 - **Media**: Up/Down volume, Left/Right track, OK play/pause
+- **Media (Android)**: For Android apps that ignore the Media screen. Volume and Left/Right are sent as keyboard keys, so Left/Right are arrow keys.
 - **Apple Music macOS**: Like Media, with Apple Music's own volume shortcuts
 - **Movie**: Up/Down volume, Left/Right arrow keys to seek, OK play/pause
 - **Mouse**: Arrows move, OK left click (hold to drag), Back right click
@@ -28,9 +32,9 @@ Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/fli
 - **Mouse Jiggler Stealth**: OK start/stop, Up/Down shortest wait, Left/Right longest wait; moves are random
 - **PushToTalk**: Pick a system and meeting app, then hold OK to talk, Back toggles mute. Hold Left for help.
 
-The keyboard shows a US layout. The Flipper sends key positions, so a device set to another layout types that layout's characters.
+The keyboard shows a US layout. The Flipper sends key positions, so a device set to another layout types that layout's characters. To match the screen, choose a US layout for the Flipper on that device.
 
-TikTok / YT Shorts works as a mouse, apart from volume. The phone has to accept a mouse.
+TikTok / YT Shorts works as a mouse, apart from volume. The phone has to accept a mouse. On an iPhone, turn on AssistiveTouch (Settings > Accessibility > Touch); without it only the volume works.
 
 ## Building
 
