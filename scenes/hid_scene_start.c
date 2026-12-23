@@ -2,9 +2,9 @@
 #include "../views.h"
 
 enum HidSubmenuIndex {
-    HidSubmenuIndexReveal,
     HidSubmenuIndexKeynote,
     HidSubmenuIndexKeynoteVertical,
+    HidSubmenuIndexReveal,
     HidSubmenuIndexKeyboard,
     HidSubmenuIndexNumpad,
     HidSubmenuIndexMedia,
@@ -29,8 +29,6 @@ static void hid_scene_start_submenu_callback(void* context, uint32_t index) {
 void hid_scene_start_on_enter(void* context) {
     Hid* app = context;
     submenu_add_item(
-        app->submenu, "Reveal", HidSubmenuIndexReveal, hid_scene_start_submenu_callback, app);
-    submenu_add_item(
         app->submenu, "Keynote", HidSubmenuIndexKeynote, hid_scene_start_submenu_callback, app);
     submenu_add_item(
         app->submenu,
@@ -38,6 +36,8 @@ void hid_scene_start_on_enter(void* context) {
         HidSubmenuIndexKeynoteVertical,
         hid_scene_start_submenu_callback,
         app);
+    submenu_add_item(
+        app->submenu, "Reveal", HidSubmenuIndexReveal, hid_scene_start_submenu_callback, app);
     submenu_add_item(
         app->submenu, "Keyboard", HidSubmenuIndexKeyboard, hid_scene_start_submenu_callback, app);
     submenu_add_item(
@@ -115,10 +115,6 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
             HidView view_id;
 
             switch(event.event) {
-            case HidSubmenuIndexReveal:
-                view_id = HidViewReveal;
-                    hid_reveal_set_orientation(app->hid_reveal, true);
-                break;
             case HidSubmenuIndexKeynote:
                 view_id = HidViewKeynote;
                 hid_keynote_set_orientation(app->hid_keynote, false);
@@ -126,6 +122,9 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
             case HidSubmenuIndexKeynoteVertical:
                 view_id = HidViewKeynote;
                 hid_keynote_set_orientation(app->hid_keynote, true);
+                break;
+            case HidSubmenuIndexReveal:
+                view_id = HidViewReveal;
                 break;
             case HidSubmenuIndexKeyboard:
                 view_id = HidViewKeyboard;

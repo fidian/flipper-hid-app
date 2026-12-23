@@ -9,8 +9,6 @@
 struct HidReveal {
     View* view;
     Hid* hid;
-    InputKey last_long_press_key;
-    bool suppress_next_short_press;
 };
 
 typedef struct {
@@ -47,90 +45,6 @@ static void hid_reveal_draw_callback(Canvas* canvas, void* context) {
     } else {
         canvas_draw_icon(canvas, 0, 0, &I_Ble_disconnected_15x15);
     }
-#endif
-
-    canvas_set_font(canvas, FontPrimary);
-    elements_multiline_text_aligned(canvas, 17, 3, AlignLeft, AlignTop, "Reveal");
-
-    canvas_draw_icon(canvas, 68, 2, &I_Pin_back_arrow_10x8);
-    canvas_set_font(canvas, FontSecondary);
-    elements_multiline_text_aligned(canvas, 127, 3, AlignRight, AlignTop, "Hold to exit");
-
-    // Up
-    canvas_draw_icon(canvas, 21, 24, &I_Button_18x18);
-    if(model->up_pressed) {
-        elements_slightly_rounded_box(canvas, 24, 26, 13, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    hid_reveal_draw_arrow(canvas, 31, 30, CanvasDirectionBottomToTop);
-    // long press hint for Up: small 'F' right of arrow
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 38, 33, "F");
-    canvas_set_color(canvas, ColorBlack);
-
-    // Down
-    canvas_draw_icon(canvas, 21, 45, &I_Button_18x18);
-    if(model->down_pressed) {
-        elements_slightly_rounded_box(canvas, 24, 47, 13, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    hid_reveal_draw_arrow(canvas, 26, 55, CanvasDirectionTopToBottom);
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 37, 33, ".");
-    canvas_set_color(canvas, ColorBlack);
-
-    // Left
-    canvas_draw_icon(canvas, 0, 45, &I_Button_18x18);
-    if(model->left_pressed) {
-        elements_slightly_rounded_box(canvas, 3, 47, 13, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    hid_reveal_draw_arrow(canvas, 7, 53, CanvasDirectionRightToLeft);
-    // long press hint for Left: small 'esc' below arrow
-    canvas_set_font(canvas, FontSecondary);
-    canvas_draw_str(canvas, 2, 66, "esc");
-    canvas_set_color(canvas, ColorBlack);
-
-    // Right
-    canvas_draw_icon(canvas, 42, 45, &I_Button_18x18);
-    if(model->right_pressed) {
-        elements_slightly_rounded_box(canvas, 45, 47, 13, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    hid_reveal_draw_arrow(canvas, 53, 53, CanvasDirectionLeftToRight);
-    canvas_set_color(canvas, ColorBlack);
-
-    // Ok
-    canvas_draw_icon(canvas, 63, 24, &I_Space_65x18);
-    if(model->ok_pressed) {
-        elements_slightly_rounded_box(canvas, 66, 26, 60, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    canvas_draw_icon(canvas, 74, 28, &I_Ok_btn_9x9);
-    elements_multiline_text_aligned(canvas, 91, 36, AlignLeft, AlignBottom, "Space");
-    canvas_set_color(canvas, ColorBlack);
-
-    // Back
-    canvas_draw_icon(canvas, 63, 45, &I_Space_65x18);
-    if(model->back_pressed) {
-        elements_slightly_rounded_box(canvas, 66, 47, 60, 13);
-        canvas_set_color(canvas, ColorWhite);
-    }
-    canvas_draw_icon(canvas, 74, 49, &I_Pin_back_arrow_10x8);
-    elements_multiline_text_aligned(canvas, 91, 57, AlignLeft, AlignBottom, "Back");
-}
-
-static void hid_reveal_draw_vertical_callback(Canvas* canvas, void* context) {
-    furi_assert(context);
-    HidRevealModel* model = context;
-
-    // Header
-#ifdef HID_TRANSPORT_BLE
-    if(model->connected) {
-        canvas_draw_icon(canvas, 0, 0, &I_Ble_connected_15x15);
-    } else {
-        canvas_draw_icon(canvas, 0, 0, &I_Ble_disconnected_15x15);
-    }
     canvas_set_font(canvas, FontPrimary);
     elements_multiline_text_aligned(canvas, 20, 3, AlignLeft, AlignTop, "Reveal");
 #else
@@ -138,7 +52,6 @@ static void hid_reveal_draw_vertical_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 12, 3, AlignLeft, AlignTop, "Reveal");
 #endif
 
-    // canvas_draw_icon(canvas, 2, 18, &I_Pin_back_arrow_10x8);
     canvas_set_font(canvas, FontSecondary);
     elements_multiline_text_aligned(canvas, 2, 19, AlignLeft, AlignTop, "hold for 2nd fn");
 
@@ -156,8 +69,7 @@ static void hid_reveal_draw_vertical_callback(Canvas* canvas, void* context) {
         canvas_set_color(canvas, ColorWhite);
     }
     hid_reveal_draw_arrow(canvas, x_2 + 6, y_1 + 6, CanvasDirectionBottomToTop);
-    // Subtle long press hint for Up: small 'F' right of arrow
-    // canvas_set_font(canvas, FontSecondary);
+    // Hold hint: F
     canvas_draw_str(canvas, x_2 + 11, y_1 + 15, "F");
     canvas_set_color(canvas, ColorBlack);
 
@@ -178,8 +90,7 @@ static void hid_reveal_draw_vertical_callback(Canvas* canvas, void* context) {
         canvas_set_color(canvas, ColorWhite);
     }
     hid_reveal_draw_arrow(canvas, x_1 + 7, y_2 + 4, CanvasDirectionRightToLeft);
-    // Subtle long press hint for Left: small 'esc' below arrow
-    canvas_set_font(canvas, FontSecondary);
+    // Hold hint: esc
     canvas_draw_str(canvas, x_1 + 3, y_2 + 15, "esc");
     canvas_set_color(canvas, ColorBlack);
 
@@ -212,111 +123,99 @@ static void hid_reveal_draw_vertical_callback(Canvas* canvas, void* context) {
     elements_multiline_text_aligned(canvas, 20, 119, AlignLeft, AlignBottom, "back|exit");
 }
 
-static void hid_reveal_process(HidReveal* hid_reveal, InputEvent* event) {
-    // Suppress short action if it immediately follows a long press for the same key (Up, Down, Left)
-    if(event->type == InputTypeShort && hid_reveal->suppress_next_short_press && event->key == hid_reveal->last_long_press_key) {
-        hid_reveal->suppress_next_short_press = false;
-        return;
-    }
+static void hid_reveal_tap(HidReveal* hid_reveal, uint16_t key) {
+    hid_hal_keyboard_press(hid_reveal->hid, key);
+    hid_hal_keyboard_release(hid_reveal->hid, key);
+}
+
+static void hid_reveal_set_pressed(HidReveal* hid_reveal, InputKey key, bool pressed) {
     with_view_model(
         hid_reveal->view,
         HidRevealModel * model,
         {
-            if(event->type == InputTypePress) {
-                if(event->key == InputKeyUp) {
-                    model->up_pressed = true;
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_UP_ARROW);
-                } else if(event->key == InputKeyDown) {
-                    model->down_pressed = true;
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_DOWN_ARROW);
-                } else if(event->key == InputKeyLeft) {
-                    model->left_pressed = true;
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_LEFT_ARROW);
-                } else if(event->key == InputKeyRight) {
-                    model->right_pressed = true;
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_RIGHT_ARROW);
-                } else if(event->key == InputKeyOk) {
-                    model->ok_pressed = true;
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_SPACEBAR);
-                } else if(event->key == InputKeyBack) {
-                    model->back_pressed = true;
-                }
-            } else if(event->type == InputTypeRelease) {
-                if(event->key == InputKeyUp) {
-                    model->up_pressed = false;
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_UP_ARROW);
-                } else if(event->key == InputKeyDown) {
-                    model->down_pressed = false;
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_DOWN_ARROW);
-                } else if(event->key == InputKeyLeft) {
-                    model->left_pressed = false;
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_LEFT_ARROW);
-                } else if(event->key == InputKeyRight) {
-                    model->right_pressed = false;
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_RIGHT_ARROW);
-                } else if(event->key == InputKeyOk) {
-                    model->ok_pressed = false;
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_SPACEBAR);
-                } else if(event->key == InputKeyBack) {
-                    model->back_pressed = false;
-                }
-            } else if(event->type == InputTypeShort) {
-                if(event->key == InputKeyBack) {
-                    hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_DELETE);
-                    hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_DELETE);
-                    hid_hal_consumer_key_press(hid_reveal->hid, HID_CONSUMER_AC_BACK);
-                    hid_hal_consumer_key_release(hid_reveal->hid, HID_CONSUMER_AC_BACK);
-                }
+            if(key == InputKeyUp) {
+                model->up_pressed = pressed;
+            } else if(key == InputKeyDown) {
+                model->down_pressed = pressed;
+            } else if(key == InputKeyLeft) {
+                model->left_pressed = pressed;
+            } else if(key == InputKeyRight) {
+                model->right_pressed = pressed;
+            } else if(key == InputKeyOk) {
+                model->ok_pressed = pressed;
+            } else if(key == InputKeyBack) {
+                model->back_pressed = pressed;
             }
         },
         true);
 }
 
+// Up, Down and Left do something else when held, so their arrow key is sent on
+// a short press only. Otherwise holding them would also change the slide.
+static void hid_reveal_process_short(HidReveal* hid_reveal, InputKey key) {
+    if(key == InputKeyUp) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_UP_ARROW);
+    } else if(key == InputKeyDown) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_DOWN_ARROW);
+    } else if(key == InputKeyLeft) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_LEFT_ARROW);
+    } else if(key == InputKeyBack) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_DELETE);
+        hid_hal_consumer_key_press(hid_reveal->hid, HID_CONSUMER_AC_BACK);
+        hid_hal_consumer_key_release(hid_reveal->hid, HID_CONSUMER_AC_BACK);
+    }
+}
+
+static void hid_reveal_process_long(HidReveal* hid_reveal, InputKey key) {
+    if(key == InputKeyUp) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_F); // Full screen
+    } else if(key == InputKeyDown) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_DOT); // Black screen
+    } else if(key == InputKeyLeft) {
+        hid_reveal_tap(hid_reveal, HID_KEYBOARD_ESCAPE); // Overview
+    }
+}
+
 static bool hid_reveal_input_callback(InputEvent* event, void* context) {
     furi_assert(context);
     HidReveal* hid_reveal = context;
-    bool consumed = false;
 
-    if(event->type == InputTypeLong) {
-        // Only suppress short action for Up, Down, Left
-        if(event->key == InputKeyUp || event->key == InputKeyDown || event->key == InputKeyLeft) {
-            hid_reveal->last_long_press_key = event->key;
-            hid_reveal->suppress_next_short_press = true;
-        }
-        if(event->key == InputKeyBack) {
-            hid_hal_keyboard_release_all(hid_reveal->hid);
-            return false;
-        } else if(event->key == InputKeyUp) {
-            // Send 'F' key on long press of up arrow
-            hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_F);
-            hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_F);
-        } else if(event->key == InputKeyDown) {
-            // Send '.' key on long press of down button
-            hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_DOT);
-            hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_DOT);
-        } else if(event->key == InputKeyLeft) {
-            // Send 'ESC' key on long press of left button
-            hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_ESCAPE);
-            hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_ESCAPE);
-        }
-        return true;
-    } else {
-        hid_reveal_process(hid_reveal, event);
-        consumed = true;
+    if(event->type == InputTypeLong && event->key == InputKeyBack) {
+        hid_hal_keyboard_release_all(hid_reveal->hid);
+        return false;
     }
 
-    return consumed;
+    if(event->type == InputTypePress) {
+        hid_reveal_set_pressed(hid_reveal, event->key, true);
+        if(event->key == InputKeyRight) {
+            hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_RIGHT_ARROW);
+        } else if(event->key == InputKeyOk) {
+            hid_hal_keyboard_press(hid_reveal->hid, HID_KEYBOARD_SPACEBAR);
+        }
+    } else if(event->type == InputTypeRelease) {
+        hid_reveal_set_pressed(hid_reveal, event->key, false);
+        if(event->key == InputKeyRight) {
+            hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_RIGHT_ARROW);
+        } else if(event->key == InputKeyOk) {
+            hid_hal_keyboard_release(hid_reveal->hid, HID_KEYBOARD_SPACEBAR);
+        }
+    } else if(event->type == InputTypeShort) {
+        hid_reveal_process_short(hid_reveal, event->key);
+    } else if(event->type == InputTypeLong) {
+        hid_reveal_process_long(hid_reveal, event->key);
+    }
+
+    return true;
 }
 
 HidReveal* hid_reveal_alloc(Hid* hid) {
     HidReveal* hid_reveal = malloc(sizeof(HidReveal));
     hid_reveal->view = view_alloc();
     hid_reveal->hid = hid;
-    hid_reveal->last_long_press_key = 0;
-    hid_reveal->suppress_next_short_press = false;
     view_set_context(hid_reveal->view, hid_reveal);
     view_allocate_model(hid_reveal->view, ViewModelTypeLocking, sizeof(HidRevealModel));
     view_set_draw_callback(hid_reveal->view, hid_reveal_draw_callback);
+    view_set_orientation(hid_reveal->view, ViewOrientationVerticalFlip);
     view_set_input_callback(hid_reveal->view, hid_reveal_input_callback);
     return hid_reveal;
 }
@@ -336,17 +235,4 @@ void hid_reveal_set_connected_status(HidReveal* hid_reveal, bool connected) {
     furi_assert(hid_reveal);
     with_view_model(
         hid_reveal->view, HidRevealModel * model, { model->connected = connected; }, true);
-}
-
-void hid_reveal_set_orientation(HidReveal* hid_reveal, bool vertical) {
-    furi_assert(hid_reveal);
-
-    if(vertical) {
-        view_set_draw_callback(hid_reveal->view, hid_reveal_draw_vertical_callback);
-        view_set_orientation(hid_reveal->view, ViewOrientationVerticalFlip);
-
-    } else {
-        view_set_draw_callback(hid_reveal->view, hid_reveal_draw_callback);
-        view_set_orientation(hid_reveal->view, ViewOrientationHorizontal);
-    }
 }
