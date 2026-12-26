@@ -19,10 +19,14 @@ typedef struct {
     bool gui;
     uint8_t x;
     uint8_t y;
-    uint8_t last_key_code;
+    // Full 16-bit HID code actually sent for the current key press (keycode in
+    // the low byte, KEY_MOD_* modifier bits in the high byte). Stored so the
+    // matching release clears exactly the same keycode and modifiers.
+    uint16_t last_key_code;
     bool ok_pressed;
     bool back_pressed;
     bool connected;
+    char layout_badge[8];
 } HidKeyboardModel;
 
 typedef struct {
@@ -71,12 +75,14 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
          .icon = NULL,
          .icon_shift = &I_hash_button_9x11,
          .key = '3',
+         .shift_key = '#',
          .value = HID_KEYBOARD_3},
         {.width = 1, .icon = NULL, .key = '4', .shift_key = '$', .value = HID_KEYBOARD_4},
         {.width = 1,
          .icon = NULL,
          .icon_shift = &I_percent_button_9x11,
          .key = '5',
+         .shift_key = '%',
          .value = HID_KEYBOARD_5},
         {.width = 1, .icon = NULL, .key = '6', .shift_key = '^', .value = HID_KEYBOARD_6},
         {.width = 1, .icon = NULL, .key = '7', .shift_key = '&', .value = HID_KEYBOARD_7},
@@ -100,10 +106,14 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
         {.width = 1,
          .icon = &I_sq_bracket_left_button_9x11,
          .icon_shift = &I_brace_left_button_9x11,
+         .key = '[',
+         .shift_key = '{',
          .value = HID_KEYBOARD_OPEN_BRACKET},
         {.width = 1,
          .icon = &I_sq_bracket_right_button_9x11,
          .icon_shift = &I_brace_right_button_9x11,
+         .key = ']',
+         .shift_key = '}',
          .value = HID_KEYBOARD_CLOSE_BRACKET},
     },
     {
@@ -128,13 +138,19 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
         {.width = 1, .icon = NULL, .key = 'b', .shift_key = 'B', .value = HID_KEYBOARD_B},
         {.width = 1, .icon = NULL, .key = 'n', .shift_key = 'N', .value = HID_KEYBOARD_N},
         {.width = 1, .icon = NULL, .key = 'm', .shift_key = 'M', .value = HID_KEYBOARD_M},
-        {.width = 1, .icon = &I_slash_button_9x11, .shift_key = '?', .value = HID_KEYBOARD_SLASH},
+        {.width = 1,
+         .icon = &I_slash_button_9x11,
+         .key = '/',
+         .shift_key = '?',
+         .value = HID_KEYBOARD_SLASH},
         {.width = 1,
          .icon = &I_backslash_button_9x11,
+         .key = '\\',
          .shift_key = '|',
          .value = HID_KEYBOARD_BACKSLASH},
         {.width = 1,
          .icon = &I_backtick_button_9x11,
+         .key = '`',
          .shift_key = '~',
          .value = HID_KEYBOARD_GRAVE_ACCENT},
         {.width = 1, .icon = &I_ButtonUp_7x4, .value = HID_KEYBOARD_UP_ARROW},
@@ -142,6 +158,7 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
          .icon = NULL,
          .icon_shift = &I_underscore_button_9x11,
          .key = '-',
+         .shift_key = '_',
          .value = HID_KEYBOARD_MINUS},
     },
     {
@@ -158,9 +175,12 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
         {.width = 1,
          .icon = &I_apostrophe_button_9x11,
          .icon_shift = &I_quote_button_9x11,
+         .key = '\'',
+         .shift_key = '"',
          .value = HID_KEYBOARD_APOSTROPHE},
         {.width = 1,
          .icon = &I_equals_button_9x11,
+         .key = '=',
          .shift_key = '+',
          .value = HID_KEYBOARD_EQUAL_SIGN},
         {.width = 1, .icon = &I_ButtonLeft_4x7, .value = HID_KEYBOARD_LEFT_ARROW},
@@ -354,11 +374,45 @@ static void hid_keyboard_draw_callback(Canvas* canvas, void* context) {
             x += key.width;
         }
     }
+
+    // Active keyboard-layout badge (e.g. "US", "DE") drawn as a small inverted
+    // tag in the top-right corner, on top of the keys.
+    if(model->layout_badge[0] != '\0') {
+        canvas_set_font(canvas, FontSecondary);
+        uint8_t text_width = canvas_string_width(canvas, model->layout_badge);
+        uint8_t box_width = text_width + 4;
+        uint8_t box_height = 9;
+        uint8_t box_x = 128 - box_width;
+        canvas_set_color(canvas, ColorWhite);
+        canvas_draw_box(canvas, box_x, 0, box_width, box_height);
+        canvas_set_color(canvas, ColorBlack);
+        canvas_draw_frame(canvas, box_x, 0, box_width, box_height);
+        canvas_draw_str_aligned(
+            canvas,
+            box_x + box_width / 2,
+            box_height / 2,
+            AlignCenter,
+            AlignCenter,
+            model->layout_badge);
+    }
 }
 
 static uint8_t hid_keyboard_get_selected_key(HidKeyboardModel* model) {
     HidKeyboardKey key = hid_keyboard_keyset[model->y][model->x];
     return key.value;
+}
+
+// Return the US-ASCII character a key represents for the given shift state, or 0
+// when the key is not a printable character (function keys, arrows, Enter, Tab,
+// Esc, Backspace, modifiers). This is the character the layout table is indexed
+// by.
+static char hid_keyboard_key_to_char(const HidKeyboardKey* key, bool shift) {
+    if(shift) {
+        if(key->shift_key != 0) return key->shift_key;
+        if(key->key >= 'a' && key->key <= 'z') return (char)(key->key - 'a' + 'A');
+        return 0;
+    }
+    return key->key;
 }
 
 static void hid_keyboard_get_select_key(HidKeyboardModel* model, HidKeyboardPoint delta) {
@@ -395,22 +449,54 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                     model->last_key_code = hid_keyboard_get_selected_key(model);
 
                     // Toggle the modifier key when clicked, and click the key
+                    Hid* hid = hid_keyboard->hid;
                     if(model->last_key_code == HID_KEYBOARD_L_SHIFT) {
                         model->shift = !model->shift;
-                        hid_keyboard_modifier_set(
-                            hid_keyboard->hid, KEY_MOD_LEFT_SHIFT, model->shift);
+                        // With a layout loaded, Shift selects the shifted
+                        // character and the shift modifier is encoded per key
+                        // press, so it is not held on the host here. In the US
+                        // default it stays a held modifier (unchanged).
+                        if(!hid->keyboard_layout_loaded) {
+                            hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_SHIFT, model->shift);
+                        }
                     } else if(model->last_key_code == HID_KEYBOARD_L_ALT) {
                         model->alt = !model->alt;
-                        hid_keyboard_modifier_set(hid_keyboard->hid, KEY_MOD_LEFT_ALT, model->alt);
+                        hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_ALT, model->alt);
                     } else if(model->last_key_code == HID_KEYBOARD_L_CTRL) {
                         model->ctrl = !model->ctrl;
-                        hid_keyboard_modifier_set(
-                            hid_keyboard->hid, KEY_MOD_LEFT_CTRL, model->ctrl);
+                        hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_CTRL, model->ctrl);
                     } else if(model->last_key_code == HID_KEYBOARD_L_GUI) {
                         model->gui = !model->gui;
-                        hid_keyboard_modifier_set(hid_keyboard->hid, KEY_MOD_LEFT_GUI, model->gui);
+                        hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_GUI, model->gui);
                     } else {
-                        hid_hal_keyboard_press(hid_keyboard->hid, model->last_key_code);
+                        const HidKeyboardKey* selected = &hid_keyboard_keyset[model->y][model->x];
+                        char ch = hid_keyboard_key_to_char(selected, model->shift);
+                        uint16_t code = selected->value;
+
+                        if(hid->keyboard_layout_loaded) {
+                            if(ch != 0) {
+                                // Printable character: look up the host layout's
+                                // keycode + modifier bits. Ctrl/Alt/Gui remain
+                                // held via their toggles; Shift/AltGr come from
+                                // the layout entry itself.
+                                uint16_t mapped = hid->keyboard_layout[(uint8_t)ch];
+                                if(mapped != HID_KEYBOARD_NONE) {
+                                    code = mapped;
+                                } else if(model->shift) {
+                                    // Character not in this layout: best-effort
+                                    // fall back to the US position.
+                                    code |= KEY_MOD_LEFT_SHIFT;
+                                }
+                            } else if(model->shift) {
+                                // Non-character key (arrows, Tab, Enter, ...) is
+                                // layout-independent; apply Shift momentarily
+                                // since it is not held on the host in this mode.
+                                code |= KEY_MOD_LEFT_SHIFT;
+                            }
+                        }
+
+                        model->last_key_code = code;
+                        hid_hal_keyboard_press(hid, code);
                     }
 
                 } else if(event->type == InputTypeRelease) {
@@ -478,7 +564,14 @@ HidKeyboard* hid_keyboard_alloc(Hid* bt_hid) {
     view_set_draw_callback(hid_keyboard->view, hid_keyboard_draw_callback);
     view_set_input_callback(hid_keyboard->view, hid_keyboard_input_callback);
 
-    with_view_model(hid_keyboard->view, HidKeyboardModel * model, { model->y = 1; }, true);
+    with_view_model(
+        hid_keyboard->view,
+        HidKeyboardModel * model,
+        {
+            model->y = 1;
+            snprintf(model->layout_badge, sizeof(model->layout_badge), "US");
+        },
+        true);
 
     return hid_keyboard;
 }
@@ -498,4 +591,24 @@ void hid_keyboard_set_connected_status(HidKeyboard* hid_keyboard, bool connected
     furi_assert(hid_keyboard);
     with_view_model(
         hid_keyboard->view, HidKeyboardModel * model, { model->connected = connected; }, true);
+}
+
+void hid_keyboard_set_layout(HidKeyboard* hid_keyboard, const char* badge) {
+    furi_assert(hid_keyboard);
+    // Reset the on-screen modifier state: a loaded layout and the US default
+    // drive the Shift modifier differently, so leaving one set across a switch
+    // would desync the view from the host. The host-side release of any held
+    // keys is the caller's job (hid_layout_select), because this also runs
+    // during hid_alloc() before the BLE profile exists.
+    with_view_model(
+        hid_keyboard->view,
+        HidKeyboardModel * model,
+        {
+            snprintf(model->layout_badge, sizeof(model->layout_badge), "%s", badge);
+            model->shift = false;
+            model->alt = false;
+            model->ctrl = false;
+            model->gui = false;
+        },
+        true);
 }

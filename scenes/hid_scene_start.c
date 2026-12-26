@@ -6,6 +6,7 @@ enum HidSubmenuIndex {
     HidSubmenuIndexKeynoteVertical,
     HidSubmenuIndexReveal,
     HidSubmenuIndexKeyboard,
+    HidSubmenuIndexKeyboardLayout,
     HidSubmenuIndexNumpad,
     HidSubmenuIndexMedia,
     HidSubmenuIndexMediaAndroid,
@@ -40,6 +41,12 @@ void hid_scene_start_on_enter(void* context) {
         app->submenu, "Reveal", HidSubmenuIndexReveal, hid_scene_start_submenu_callback, app);
     submenu_add_item(
         app->submenu, "Keyboard", HidSubmenuIndexKeyboard, hid_scene_start_submenu_callback, app);
+    submenu_add_item(
+        app->submenu,
+        "Keyboard Layout",
+        HidSubmenuIndexKeyboardLayout,
+        hid_scene_start_submenu_callback,
+        app);
     submenu_add_item(
         app->submenu, "Numpad", HidSubmenuIndexNumpad, hid_scene_start_submenu_callback, app);
     submenu_add_item(
@@ -111,6 +118,9 @@ bool hid_scene_start_on_event(void* context, SceneManagerEvent event) {
     if(event.type == SceneManagerEventTypeCustom) {
         if(event.event == HidSubmenuIndexRemovePairing) {
             scene_manager_next_scene(app->scene_manager, HidSceneUnpair);
+        } else if(event.event == HidSubmenuIndexKeyboardLayout) {
+            // Opens a modal ".kl" file picker and stays on this menu afterwards.
+            hid_layout_select(app);
         } else {
             HidView view_id;
 

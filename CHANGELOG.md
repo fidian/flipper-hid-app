@@ -1,3 +1,6 @@
+Unreleased:
+- New Keyboard Layout screen: choose the keyboard layout the connected device uses (reads the Flipper's BadUSB `.kl` layout files) so the on-screen keys type the right characters on a non-US device (#4). The active layout shows as a badge in the Keyboard screen and is remembered across restarts. Single-keypress characters only; dead keys and multi-key sequences are not supported.
+
 v1.2:
 - New Reveal screen for reveal.js presentations, by flowolf (#2).
 - Keynote and Keynote Vertical: Up/Down change the volume instead of repeating Left/Right (#5). Use Reveal if you need the Up/Down arrow keys.
