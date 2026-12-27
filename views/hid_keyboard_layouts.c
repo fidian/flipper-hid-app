@@ -18,8 +18,9 @@ typedef struct {
 // keyboard. The names are those of the files in badusb/assets/layouts. Based on
 // the keyboard definitions of xkeyboard-config, checked against the .kl files.
 // These differ on purpose: it-IT-mac is Apple's Italian keyboard, which
-// xkeyboard-config does not have. The key left of 1 on ba-BA and hr-HR, the extra
-// key on sk-SK and de-DE-mac, and that key on fr-FR follow Windows or Apple.
+// xkeyboard-config does not have. The key left of 1 on ba-BA, hr-HR and fr-FR
+// (Shift), the extra key on sk-SK and de-DE-mac, and the place of the euro sign
+// on sv-SE follow Windows or Apple.
 static const HidKeyboardLayout hid_keyboard_layouts[] = {
     {.name = "ba-BA",
      .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨",
