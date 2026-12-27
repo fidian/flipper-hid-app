@@ -33,6 +33,10 @@ typedef struct {
     bool has_alt_gr;
 } HidKeyboardSymbols;
 
+// Whether a key of the on-screen keyboard types a character. Space does not count,
+// as it is the same on every level.
+bool hid_keyboard_is_character_key(uint8_t key);
+
 // Work out what the keys show. "layout" is the table from a .kl file (HID codes
 // indexed by character) and "path" is the path of that file. Without a layout,
 // this is a US keyboard and path is not used.

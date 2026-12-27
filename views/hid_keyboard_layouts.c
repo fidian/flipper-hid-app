@@ -17,25 +17,31 @@ typedef struct {
 // What the .kl files leave out, because they only have the characters of a US
 // keyboard. The names are those of the files in badusb/assets/layouts. Based on
 // the keyboard definitions of xkeyboard-config, checked against the .kl files.
+// These differ on purpose: it-IT-mac is Apple's Italian keyboard, which
+// xkeyboard-config does not have. The key left of 1 on ba-BA and hr-HR, the extra
+// key on sk-SK and de-DE-mac, and that key on fr-FR follow Windows or Apple.
 static const HidKeyboardLayout hid_keyboard_layouts[] = {
-    {.name = "ba-BA", .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨", .iso_key = u"<>", .alt_gr = u"e€"},
+    {.name = "ba-BA",
+     .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨",
+     .iso_key = u"<>",
+     .alt_gr = u"e€1~3^7`"},
     {.name = "cz_CS",
      .keys = u"2ě3š4č5ř6ž7ý8á9í0é=´[ú\\¨;ů'§+ˇ~˚",
      .iso_key = u"\\|",
      .alt_gr = u"e€"},
-    {.name = "da-DA", .keys = u"=´[å]¨;æ'ø`½$¤+`{Å}^:Æ\"Ø~§", .alt_gr = u"e€"},
-    {.name = "de-CH", .keys = u"=^[ü]¨;ö'ä`§$ç+`{è|£:é\"à~°", .alt_gr = u"e€"},
+    {.name = "da-DA", .keys = u"=´[å]¨;æ'ø`½$¤+`{Å}^:Æ\"Ø~§", .alt_gr = u"e€]~"},
+    {.name = "de-CH", .keys = u"=^[ü]¨;ö'ä`§$ç+`{è|£:é\"à~°", .alt_gr = u"e€=~"},
     {.name = "de-DE", .keys = u"-ß=´[ü;ö'ä`^#§+`{Ü:Ö\"Ä~°", .alt_gr = u"e€"},
-    {.name = "de-DE-mac", .keys = u"-ß=´[ü;ö'ä#§+`{Ü:Ö\"Ä", .iso_key = u"^°"},
+    {.name = "de-DE-mac", .keys = u"-ß=´[ü;ö'ä#§+`{Ü:Ö\"Ä", .iso_key = u"^°", .alt_gr = u"n~"},
     {.name = "en-UK", .keys = u"#£~¬", .alt_gr = u"4€"},
     {.name = "es-ES", .keys = u"=¡[`\\ç;ñ'´`º#·+¿{^|Ç:Ñ\"¨~ª", .alt_gr = u"e€"},
-    {.name = "es-LA", .keys = u"=¿[´;ñ+¡{¨:Ñ~°"},
-    {.name = "fi-FI", .keys = u"=´[å]¨;ö'ä`§$¤+`{Å}^:Ö\"Ä~½", .alt_gr = u"e€"},
-    {.name = "fr-BE", .keys = u"2é6§7è9ç0à[^\\µ'ù`²_°{¨|£~³", .alt_gr = u"e€"},
-    {.name = "fr-CA", .keys = u"[^]ç\\à'è/é{¨}Ç|À\"È?É", .iso_key = u"ùÙ", .alt_gr = u"e€"},
-    {.name = "fr-CH", .keys = u"=^[è]¨;é'à`§$ç+`{ü|£:ö\"ä~°", .alt_gr = u"e€"},
+    {.name = "es-LA", .keys = u"=¿[´;ñ+¡{¨:Ñ~°", .alt_gr = u"\\`'^"},
+    {.name = "fi-FI", .keys = u"=´[å]¨;ö'ä`§$¤+`{Å}^:Ö\"Ä~½", .alt_gr = u"e€]~"},
+    {.name = "fr-BE", .keys = u"2é6§7è9ç0à[^\\µ'ù`²_°{¨|£~³", .alt_gr = u"e€\\`/~"},
+    {.name = "fr-CA", .keys = u"[^]ç\\à'è/é{¨}Ç|À\"È?É", .iso_key = u"ùÙ", .alt_gr = u"e€[`"},
+    {.name = "fr-CH", .keys = u"=^[è]¨;é'à`§$ç+`{ü|£:ö\"ä~°", .alt_gr = u"e€=~"},
     {.name = "fr-FR", .keys = u"2é7è9ç0à[^'ù`²_°{¨}£|µ?§", .alt_gr = u"e€"},
-    {.name = "fr-FR-mac", .keys = u"2é6§7è9ç0à[^\\`'ù_°{¨|£"},
+    {.name = "fr-FR-mac", .keys = u"2é6§7è9ç0à[^\\`'ù_°{¨|£", .alt_gr = u"n~"},
     {.name = "hr-HR", .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨", .iso_key = u"<>", .alt_gr = u"e€"},
     {.name = "hu-HU",
      .keys = u"0ö-ü=ó[ő]ú\\ű;é'á)Ö_Ü+Ó{Ő}Ú|Ű:É\"Á~§",
@@ -43,16 +49,19 @@ static const HidKeyboardLayout hid_keyboard_layouts[] = {
      .alt_gr = u"u€"},
     {.name = "it-IT", .keys = u"=ì[è\\ù;ò'à#£{é|§:ç\"°", .alt_gr = u"e€"},
     {.name = "it-IT-mac", .keys = u"=ì[è\\ù;ò'à#£{é|§:ç\"°"},
-    {.name = "nb-NO", .keys = u"[å]¨;ø'æ$¤+`{Å}^:Ø\"Æ~§", .alt_gr = u"e€"},
+    {.name = "nb-NO", .keys = u"[å]¨;ø'æ$¤+`{Å}^:Ø\"Æ~§", .alt_gr = u"e€]~"},
     {.name = "nl-NL", .keys = u"=°[¨'´+~{^:±\"`~§", .alt_gr = u"e€"},
     {.name = "pt-BR", .keys = u"[´;ç'~^¨{`:Ç\"^"},
     {.name = "pt-PT", .keys = u"=«]´\\~;ç'º+»}`|^:Ç\"ª", .alt_gr = u"e€"},
-    {.name = "si-SI", .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨", .iso_key = u"<>", .alt_gr = u"e€"},
+    {.name = "si-SI",
+     .keys = u"[š]đ\\ž;č'ć`¸{Š}Đ|Ž:Č\"Ć~¨",
+     .iso_key = u"<>",
+     .alt_gr = u"e€1~3^7`"},
     {.name = "sk-SK",
      .keys = u"2ľ3š4č5ť6ž7ý8á9í0é=´[ú]ä\\ň;ô'§+ˇ~˚",
      .iso_key = u"& ",
      .alt_gr = u"e€"},
-    {.name = "sv-SE", .keys = u"=´[å]¨;ö'ä`§$¤+`{Å}^:Ö\"Ä~½", .alt_gr = u"e€"},
+    {.name = "sv-SE", .keys = u"=´[å]¨;ö'ä`§$¤+`{Å}^:Ö\"Ä~½", .alt_gr = u"e€]~"},
     {.name = "tr-TR", .keys = u"iı[ğ]ü;ş'i,ö.ç{Ğ}Ü:Ş\"İ~é<Ö>Ç", .iso_key = u"<>", .alt_gr = u"e€"},
 };
 
@@ -168,15 +177,17 @@ static uint8_t hid_keyboard_symbol(uint16_t character) {
     return (uint8_t)character;
 }
 
-// Return the three symbols of a key, or NULL when it is not a character key of
-// the on-screen keyboard.
+bool hid_keyboard_is_character_key(uint8_t key) {
+    return (key >= HID_KEYBOARD_A && key <= HID_KEYBOARD_0) ||
+           (key >= HID_KEYBOARD_MINUS && key <= HID_KEYBOARD_SLASH &&
+            key != HID_KEYBOARD_NONUS_HASH) ||
+           key == HID_KEYBOARD_NONUS_BACKSLASH;
+}
+
+// Return the three symbols of a key, or NULL when it is not a character key
 static uint8_t* hid_keyboard_symbols_key(HidKeyboardSymbols* symbols, uint8_t key) {
-    if(key == HID_KEYBOARD_NONUS_BACKSLASH) return symbols->iso_key;
-    if(key >= HID_KEYBOARD_A && key <= HID_KEYBOARD_0) return symbols->keys[key];
-    if(key >= HID_KEYBOARD_MINUS && key <= HID_KEYBOARD_SLASH && key != HID_KEYBOARD_NONUS_HASH) {
-        return symbols->keys[key];
-    }
-    return NULL;
+    if(!hid_keyboard_is_character_key(key)) return NULL;
+    return key == HID_KEYBOARD_NONUS_BACKSLASH ? symbols->iso_key : symbols->keys[key];
 }
 
 static bool hid_keyboard_is_accent(uint8_t character) {
@@ -197,8 +208,9 @@ static const HidKeyboardLayout* hid_keyboard_find_layout(const char* path) {
     return NULL;
 }
 
-// Add a character that the .kl file does not have. The file wins, except that an
-// accent key gets its own picture. fr-CA.kl also has ~ where the keyboard has ç.
+// Add a character that the .kl file does not have. The file wins, except over
+// ^ ` and ~: these become an accent key, or make room for another character
+// (fr-CA.kl has ~ where the keyboard has ç, with ~ on AltGr).
 static void hid_keyboard_add_symbol(uint8_t* slot, uint16_t character, bool* placed) {
     uint8_t old = *slot;
     if(old != 0 && !hid_keyboard_is_accent(old)) return;
@@ -300,11 +312,17 @@ uint16_t hid_keyboard_symbols_get_code(
     uint8_t symbol = hid_keyboard_symbols_get(symbols, key, level);
 
     // Mac layouts use other modifiers, and some characters are on a key that we
-    // do not have, so the file knows best. If it says that the character needs no
-    // AltGr, it was moved here to make room (see hid_keyboard_add_symbol).
-    if(level == HidKeyboardLevelAltGr && symbol != 0 && symbol < HID_KEYBOARD_SYMBOL_GLYPH) {
-        uint16_t code = layout[symbol];
-        if((code & 0xFF) != key || (code & 0xFF00 & ~KEY_MOD_LEFT_SHIFT)) return code;
+    // do not have, so the file knows best. The exception is a character that made
+    // room for another one (see hid_keyboard_add_symbol): the file still has its
+    // old place, which now shows a glyph.
+    uint16_t character =
+        symbol >= HID_KEYBOARD_SYMBOL_GLYPH ? hid_keyboard_get_glyph(symbol)->character : symbol;
+    if(level == HidKeyboardLevelAltGr && character != 0 && character < 128) {
+        uint16_t code = layout[character];
+        bool replaced = code == key &&
+                        hid_keyboard_symbols_get(symbols, key, HidKeyboardLevelNormal) >=
+                            HID_KEYBOARD_SYMBOL_GLYPH;
+        if(!replaced) return code;
     }
     return key | modifiers[level];
 }

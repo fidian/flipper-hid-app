@@ -20,7 +20,7 @@ Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/fli
 
 - **Keynote, Keynote Vertical**: Left/Right previous/next slide, Up/Down volume, OK is Space, Back is Backspace and "back"
 - **Reveal**: For [reveal.js](https://revealjs.com/). Arrow keys, including Up/Down for vertical slides; OK is Space; Back is Backspace and "back". Hold Up for full screen, Down for a black screen, Left for Esc (overview).
-- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again. On the Keyboard screen, a badge in the top-right corner shows the active layout (US by default).
+- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Ctrl, Alt and Cmd stay on until pressed again; so does Shift, which on some layouts has an AltGr step (see below). On the Keyboard screen, a badge in the top-right corner shows the active layout (US by default).
 - **Keyboard Layout**: Pick the keyboard layout the connected device uses, so the on-screen keys show and type the right characters on a non-US device. See below.
 - **Media**: Up/Down volume, Left/Right track, OK play/pause
 - **Media (Android)**: For Android apps that ignore the Media screen. Volume and Left/Right are sent as keyboard keys, so Left/Right are arrow keys.
@@ -46,8 +46,8 @@ The app remembers your choice; USB Remote and Bluetooth Remote each have their o
 The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD card. The firmware comes with them.
 
 - The Shift key on the screen has a third step on layouts that use AltGr: press it once for Shift, twice for AltGr, and a third time to go back.
-- An accent above a small dotted box is an accent key. Press it, then a letter: ´ and e type é. To type an accent such as ^ or ~ on its own, press Space after it.
-- The files only contain the characters of a US keyboard. For the layouts that come with the firmware, the app adds the others, such as ö and é. With your own layout file, they are missing: their keys are blank or show a character that would otherwise have no key. If you change one of the firmware's files, rename it so that the app does not add the wrong letters.
+- An accent above a small dotted box is an accent key. Press it, then a letter: ´ and e type é. To type an accent such as ^ or ~ on its own, press Space after it. Windows, Mac and Linux differ a little here, so if ^, ~ or a backtick does not appear, press Space.
+- The files only contain the characters of a US keyboard. For the layouts that come with the firmware, the app adds the others, such as ö and é. With your own layout file, those keys stay blank. Characters that have no key of their own are on the AltGr step. If you change one of the firmware's files, rename it so that the app does not add the wrong letters.
 - Apple keyboards have some symbols in other places, so @ or { may not match on a Mac, iPhone or iPad. The layouts with mac in their name are for these.
 - The layout only changes the Keyboard screen. Shortcuts on other screens, such as PushToTalk, still assume a US layout.
 - A blank key types whatever the device has in that place.

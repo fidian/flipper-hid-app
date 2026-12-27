@@ -431,12 +431,11 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                         model->gui = !model->gui;
                         hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_GUI, model->gui);
                     } else {
-                        HidKeyboardKey selected = hid_keyboard_get_key(model, model->x, model->y);
-                        uint16_t code = selected.value;
+                        uint16_t code = model->last_key_code;
 
                         if(hid->keyboard_layout_loaded) {
                             // Ctrl/Alt/Gui remain held via their toggles
-                            if(selected.icon == NULL && code != HID_KEYBOARD_SPACEBAR) {
+                            if(hid_keyboard_is_character_key(code)) {
                                 code = hid_keyboard_symbols_get_code(
                                     &model->symbols, hid->keyboard_layout, code, model->level);
                             } else if(model->level == HidKeyboardLevelShift) {
@@ -452,6 +451,11 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                 } else if(event->type == InputTypeRelease) {
                     // Release happens after short and long presses
                     hid_hal_keyboard_release(hid_keyboard->hid, model->last_key_code);
+                    // Mac layouts have characters with Alt. Releasing one also
+                    // releases the Alt that is held by its toggle.
+                    if(model->alt && (model->last_key_code & KEY_MOD_LEFT_ALT)) {
+                        hid_hal_keyboard_press(hid_keyboard->hid, KEY_MOD_LEFT_ALT);
+                    }
                     model->ok_pressed = false;
                 }
             } else if(event->key == InputKeyBack) {
