@@ -54,7 +54,7 @@ Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), then run the
 - **ufbt update --channel=release** gets the SDK.
 - **ufbt** writes hid_usb.fap and hid_ble.fap to the dist folder.
 - **ufbt lint** checks formatting.
-- **ufbt launch APPSRC=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
+- **ufbt launch APPID=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
 
 ## License
 
