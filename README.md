@@ -45,10 +45,12 @@ The app remembers your choice; USB Remote and Bluetooth Remote each have their o
 
 The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD card. The firmware comes with them.
 
-- The files only contain the characters of a US keyboard, so letters such as ö are never shown. Their keys are either blank or show a character that would otherwise be missing, such as @, which needs AltGr on many layouts.
+- The Shift key on the screen has a third step on layouts that use AltGr: press it once for Shift, twice for AltGr, and a third time to go back.
+- An accent above a small dotted box is an accent key. Press it, then a letter: ´ and e type é. To type an accent such as ^ or ~ on its own, press Space after it.
+- The files only contain the characters of a US keyboard. For the layouts that come with the firmware, the app adds the others, such as ö and é. With your own layout file, they are missing: their keys are blank or show a character that would otherwise have no key. If you change one of the firmware's files, rename it so that the app does not add the wrong letters.
+- Apple keyboards have some symbols in other places, so @ or { may not match on a Mac, iPhone or iPad. The layouts with mac in their name are for these.
 - The layout only changes the Keyboard screen. Shortcuts on other screens, such as PushToTalk, still assume a US layout.
 - A blank key types whatever the device has in that place.
-- On some layouts, characters such as ^ and ~ only appear after you press Space.
 
 ## Building
 

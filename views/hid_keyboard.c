@@ -3,6 +3,7 @@
 #include <gui/elements.h>
 #include <gui/icon_i.h>
 #include "../hid.h"
+#include "hid_keyboard_layouts.h"
 #include "hid_icons.h"
 
 #define TAG "HidKeyboard"
@@ -13,7 +14,7 @@ struct HidKeyboard {
 };
 
 typedef struct {
-    bool shift;
+    HidKeyboardLevel level;
     bool alt;
     bool ctrl;
     bool gui;
@@ -27,15 +28,11 @@ typedef struct {
     bool back_pressed;
     bool connected;
     char layout_badge[8];
-    // The character each key shows and types, indexed by the character the same
-    // key (and Shift state) has on a US keyboard. 0 means the key has none.
-    char layout_chars[128];
+    HidKeyboardSymbols symbols;
 } HidKeyboardModel;
 
 typedef struct {
     uint8_t width;
-    char key;
-    char shift_key;
     const Icon* icon;
     const Icon* icon_toggled;
     uint8_t value;
@@ -53,9 +50,11 @@ typedef struct {
 #define KEY_PADDING  -1
 #define ROW_COUNT    7
 #define COLUMN_COUNT 12
+#define SPACE_ROW    5
+#define SPACE_COLUMN 3
 
-// 0 width items are not drawn, but their value is used. Keys that type a
-// character list the US ones; see layout_chars for what they show.
+// 0 width items are not drawn, but their value is used. Keys without an icon
+// type a character; HidKeyboardSymbols has what they show.
 const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
     {
         {.width = 1, .icon = &I_ButtonF1_5x8, .value = HID_KEYBOARD_F1},
@@ -72,74 +71,74 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
         {.width = 1, .icon = &I_ButtonF12_5x8, .value = HID_KEYBOARD_F12},
     },
     {
-        {.width = 1, .key = '1', .shift_key = '!', .value = HID_KEYBOARD_1},
-        {.width = 1, .key = '2', .shift_key = '@', .value = HID_KEYBOARD_2},
-        {.width = 1, .key = '3', .shift_key = '#', .value = HID_KEYBOARD_3},
-        {.width = 1, .key = '4', .shift_key = '$', .value = HID_KEYBOARD_4},
-        {.width = 1, .key = '5', .shift_key = '%', .value = HID_KEYBOARD_5},
-        {.width = 1, .key = '6', .shift_key = '^', .value = HID_KEYBOARD_6},
-        {.width = 1, .key = '7', .shift_key = '&', .value = HID_KEYBOARD_7},
-        {.width = 1, .key = '8', .shift_key = '*', .value = HID_KEYBOARD_8},
-        {.width = 1, .key = '9', .shift_key = '(', .value = HID_KEYBOARD_9},
-        {.width = 1, .key = '0', .shift_key = ')', .value = HID_KEYBOARD_0},
+        {.width = 1, .value = HID_KEYBOARD_1},
+        {.width = 1, .value = HID_KEYBOARD_2},
+        {.width = 1, .value = HID_KEYBOARD_3},
+        {.width = 1, .value = HID_KEYBOARD_4},
+        {.width = 1, .value = HID_KEYBOARD_5},
+        {.width = 1, .value = HID_KEYBOARD_6},
+        {.width = 1, .value = HID_KEYBOARD_7},
+        {.width = 1, .value = HID_KEYBOARD_8},
+        {.width = 1, .value = HID_KEYBOARD_9},
+        {.width = 1, .value = HID_KEYBOARD_0},
         {.width = 2, .icon = &I_backspace_19x11, .value = HID_KEYBOARD_DELETE},
         {.width = 0, .value = HID_KEYBOARD_DELETE},
     },
     {
-        {.width = 1, .key = 'q', .shift_key = 'Q', .value = HID_KEYBOARD_Q},
-        {.width = 1, .key = 'w', .shift_key = 'W', .value = HID_KEYBOARD_W},
-        {.width = 1, .key = 'e', .shift_key = 'E', .value = HID_KEYBOARD_E},
-        {.width = 1, .key = 'r', .shift_key = 'R', .value = HID_KEYBOARD_R},
-        {.width = 1, .key = 't', .shift_key = 'T', .value = HID_KEYBOARD_T},
-        {.width = 1, .key = 'y', .shift_key = 'Y', .value = HID_KEYBOARD_Y},
-        {.width = 1, .key = 'u', .shift_key = 'U', .value = HID_KEYBOARD_U},
-        {.width = 1, .key = 'i', .shift_key = 'I', .value = HID_KEYBOARD_I},
-        {.width = 1, .key = 'o', .shift_key = 'O', .value = HID_KEYBOARD_O},
-        {.width = 1, .key = 'p', .shift_key = 'P', .value = HID_KEYBOARD_P},
-        {.width = 1, .key = '[', .shift_key = '{', .value = HID_KEYBOARD_OPEN_BRACKET},
-        {.width = 1, .key = ']', .shift_key = '}', .value = HID_KEYBOARD_CLOSE_BRACKET},
+        {.width = 1, .value = HID_KEYBOARD_Q},
+        {.width = 1, .value = HID_KEYBOARD_W},
+        {.width = 1, .value = HID_KEYBOARD_E},
+        {.width = 1, .value = HID_KEYBOARD_R},
+        {.width = 1, .value = HID_KEYBOARD_T},
+        {.width = 1, .value = HID_KEYBOARD_Y},
+        {.width = 1, .value = HID_KEYBOARD_U},
+        {.width = 1, .value = HID_KEYBOARD_I},
+        {.width = 1, .value = HID_KEYBOARD_O},
+        {.width = 1, .value = HID_KEYBOARD_P},
+        {.width = 1, .value = HID_KEYBOARD_OPEN_BRACKET},
+        {.width = 1, .value = HID_KEYBOARD_CLOSE_BRACKET},
     },
     {
-        {.width = 1, .key = 'a', .shift_key = 'A', .value = HID_KEYBOARD_A},
-        {.width = 1, .key = 's', .shift_key = 'S', .value = HID_KEYBOARD_S},
-        {.width = 1, .key = 'd', .shift_key = 'D', .value = HID_KEYBOARD_D},
-        {.width = 1, .key = 'f', .shift_key = 'F', .value = HID_KEYBOARD_F},
-        {.width = 1, .key = 'g', .shift_key = 'G', .value = HID_KEYBOARD_G},
-        {.width = 1, .key = 'h', .shift_key = 'H', .value = HID_KEYBOARD_H},
-        {.width = 1, .key = 'j', .shift_key = 'J', .value = HID_KEYBOARD_J},
-        {.width = 1, .key = 'k', .shift_key = 'K', .value = HID_KEYBOARD_K},
-        {.width = 1, .key = 'l', .shift_key = 'L', .value = HID_KEYBOARD_L},
-        {.width = 1, .key = ';', .shift_key = ':', .value = HID_KEYBOARD_SEMICOLON},
+        {.width = 1, .value = HID_KEYBOARD_A},
+        {.width = 1, .value = HID_KEYBOARD_S},
+        {.width = 1, .value = HID_KEYBOARD_D},
+        {.width = 1, .value = HID_KEYBOARD_F},
+        {.width = 1, .value = HID_KEYBOARD_G},
+        {.width = 1, .value = HID_KEYBOARD_H},
+        {.width = 1, .value = HID_KEYBOARD_J},
+        {.width = 1, .value = HID_KEYBOARD_K},
+        {.width = 1, .value = HID_KEYBOARD_L},
+        {.width = 1, .value = HID_KEYBOARD_SEMICOLON},
         {.width = 2, .icon = &I_Return_10x7, .value = HID_KEYBOARD_RETURN},
         {.width = 0, .value = HID_KEYBOARD_RETURN},
     },
     {
-        {.width = 1, .key = 'z', .shift_key = 'Z', .value = HID_KEYBOARD_Z},
-        {.width = 1, .key = 'x', .shift_key = 'X', .value = HID_KEYBOARD_X},
-        {.width = 1, .key = 'c', .shift_key = 'C', .value = HID_KEYBOARD_C},
-        {.width = 1, .key = 'v', .shift_key = 'V', .value = HID_KEYBOARD_V},
-        {.width = 1, .key = 'b', .shift_key = 'B', .value = HID_KEYBOARD_B},
-        {.width = 1, .key = 'n', .shift_key = 'N', .value = HID_KEYBOARD_N},
-        {.width = 1, .key = 'm', .shift_key = 'M', .value = HID_KEYBOARD_M},
-        {.width = 1, .key = '/', .shift_key = '?', .value = HID_KEYBOARD_SLASH},
-        {.width = 1, .key = '\\', .shift_key = '|', .value = HID_KEYBOARD_BACKSLASH},
-        {.width = 1, .key = '`', .shift_key = '~', .value = HID_KEYBOARD_GRAVE_ACCENT},
+        {.width = 1, .value = HID_KEYBOARD_Z},
+        {.width = 1, .value = HID_KEYBOARD_X},
+        {.width = 1, .value = HID_KEYBOARD_C},
+        {.width = 1, .value = HID_KEYBOARD_V},
+        {.width = 1, .value = HID_KEYBOARD_B},
+        {.width = 1, .value = HID_KEYBOARD_N},
+        {.width = 1, .value = HID_KEYBOARD_M},
+        {.width = 1, .value = HID_KEYBOARD_SLASH},
+        {.width = 1, .value = HID_KEYBOARD_BACKSLASH},
+        {.width = 1, .value = HID_KEYBOARD_GRAVE_ACCENT},
         {.width = 1, .icon = &I_ButtonUp_7x4, .value = HID_KEYBOARD_UP_ARROW},
-        {.width = 1, .key = '-', .shift_key = '_', .value = HID_KEYBOARD_MINUS},
+        {.width = 1, .value = HID_KEYBOARD_MINUS},
     },
     {
         {.width = 1,
          .icon = &I_Shift_inactive_7x9,
          .icon_toggled = &I_Shift_active_7x9,
          .value = HID_KEYBOARD_L_SHIFT},
-        {.width = 1, .key = ',', .shift_key = '<', .value = HID_KEYBOARD_COMMA},
-        {.width = 1, .key = '.', .shift_key = '>', .value = HID_KEYBOARD_DOT},
-        {.width = 4, .key = ' ', .value = HID_KEYBOARD_SPACEBAR},
+        {.width = 1, .value = HID_KEYBOARD_COMMA},
+        {.width = 1, .value = HID_KEYBOARD_DOT},
+        {.width = 4, .value = HID_KEYBOARD_SPACEBAR},
         {.width = 0, .value = HID_KEYBOARD_SPACEBAR},
         {.width = 0, .value = HID_KEYBOARD_SPACEBAR},
         {.width = 0, .value = HID_KEYBOARD_SPACEBAR},
-        {.width = 1, .key = '\'', .shift_key = '"', .value = HID_KEYBOARD_APOSTROPHE},
-        {.width = 1, .key = '=', .shift_key = '+', .value = HID_KEYBOARD_EQUAL_SIGN},
+        {.width = 1, .value = HID_KEYBOARD_APOSTROPHE},
+        {.width = 1, .value = HID_KEYBOARD_EQUAL_SIGN},
         {.width = 1, .icon = &I_ButtonLeft_4x7, .value = HID_KEYBOARD_LEFT_ARROW},
         {.width = 1, .icon = &I_ButtonDown_7x4, .value = HID_KEYBOARD_DOWN_ARROW},
         {.width = 1, .icon = &I_ButtonRight_4x7, .value = HID_KEYBOARD_RIGHT_ARROW},
@@ -169,69 +168,22 @@ const HidKeyboardKey hid_keyboard_keyset[ROW_COUNT][COLUMN_COUNT] = {
     },
 };
 
-// Return the US character of a key for the given Shift state, or 0 when the key
-// does not type a character (function keys, arrows, Enter, Tab, Esc, Backspace,
-// modifiers).
-static char hid_keyboard_us_char(const HidKeyboardKey* key, bool shift) {
-    // Space has no shifted character.
-    return (shift && key->shift_key != 0) ? key->shift_key : key->key;
-}
-
-// Work out which character belongs on each key. "layout" is a BadUSB table of
-// HID codes indexed by character, or NULL for the US default.
-static void hid_keyboard_map_layout(const uint16_t* layout, char* layout_chars) {
-    for(uint8_t c = 0; c < 128; c++) {
-        layout_chars[c] = (char)c;
-    }
-    if(layout == NULL) return;
-
-    bool placed[128] = {false};
-
-    // Characters that the layout types with a key we have, with or without Shift,
-    // go on that key.
-    for(uint8_t y = 0; y < ROW_COUNT; y++) {
-        for(uint8_t x = 0; x < COLUMN_COUNT; x++) {
-            const HidKeyboardKey* key = &hid_keyboard_keyset[y][x];
-            if(key->shift_key == 0) continue;
-
-            for(uint8_t shift = 0; shift < 2; shift++) {
-                uint16_t code = key->value | (shift ? KEY_MOD_LEFT_SHIFT : 0);
-                char* slot = &layout_chars[(uint8_t)hid_keyboard_us_char(key, shift)];
-                *slot = 0;
-                for(uint8_t c = '!'; c <= '~'; c++) {
-                    if(layout[c] == code && !placed[c]) {
-                        *slot = (char)c;
-                        placed[c] = true;
-                        break;
-                    }
-                }
-            }
+// Get a key of the on-screen keyboard. European keyboards have one more key next
+// to Shift, which takes a place from the space bar.
+static HidKeyboardKey hid_keyboard_get_key(const HidKeyboardModel* model, uint8_t x, uint8_t y) {
+    if(model->symbols.has_iso_key && y == SPACE_ROW) {
+        if(x == SPACE_COLUMN) {
+            return (HidKeyboardKey){.width = 1, .value = HID_KEYBOARD_NONUS_BACKSLASH};
+        } else if(x == SPACE_COLUMN + 1) {
+            return (HidKeyboardKey){.width = 3, .value = HID_KEYBOARD_SPACEBAR};
         }
     }
-
-    // The rest need AltGr or a key we do not have. Put them on the keys left
-    // over, which on the real keyboard have an accented letter or a dead key.
-    // A character stays on its US key when that one is free.
-    for(uint8_t c = '!'; c <= '~'; c++) {
-        if(!placed[c] && layout[c] != HID_KEYBOARD_NONE && layout_chars[c] == 0) {
-            layout_chars[c] = (char)c;
-            placed[c] = true;
-        }
-    }
-    uint8_t slot = '!';
-    for(uint8_t c = '!'; c <= '~'; c++) {
-        if(placed[c] || layout[c] == HID_KEYBOARD_NONE) continue;
-        while(slot <= '~' && layout_chars[slot] != 0) {
-            slot++;
-        }
-        if(slot > '~') break;
-        layout_chars[slot] = (char)c;
-    }
+    return hid_keyboard_keyset[y][x];
 }
 
 // Characters that are drawn as an icon because the font's version is hard to
 // read at this size.
-static const Icon* hid_keyboard_char_icon(char c) {
+static const Icon* hid_keyboard_char_icon(uint8_t c) {
     switch(c) {
     case '#':
         return &I_hash_button_9x11;
@@ -295,15 +247,17 @@ static void hid_keyboard_draw_key(
     }
 
     const Icon* key_icon = key.icon;
-    char key_char = 0;
+    uint8_t symbol = 0;
 
-    if(key.key != 0) {
-        key_char = model->layout_chars[(uint8_t)hid_keyboard_us_char(&key, model->shift)];
-        key_icon = hid_keyboard_char_icon(key_char);
+    if(key.icon == NULL) {
+        symbol = hid_keyboard_symbols_get(&model->symbols, key.value, model->level);
+        key_icon = hid_keyboard_char_icon(symbol);
+    } else if(key.value == HID_KEYBOARD_L_SHIFT && model->level == HidKeyboardLevelAltGr) {
+        key_icon = &I_AltGr_active_8x6;
     } else if(
         (model->ctrl && key.value == HID_KEYBOARD_L_CTRL) ||
         (model->alt && key.value == HID_KEYBOARD_L_ALT) ||
-        (model->shift && key.value == HID_KEYBOARD_L_SHIFT) ||
+        (model->level == HidKeyboardLevelShift && key.value == HID_KEYBOARD_L_SHIFT) ||
         (model->gui && key.value == HID_KEYBOARD_L_GUI)) {
         key_icon = key.icon_toggled;
     }
@@ -315,10 +269,19 @@ static void hid_keyboard_draw_key(
             MARGIN_LEFT + x * (KEY_WIDTH + KEY_PADDING) + keyWidth / 2 - key_icon->width / 2,
             MARGIN_TOP + y * (KEY_HEIGHT + KEY_PADDING) + KEY_HEIGHT / 2 - key_icon->height / 2,
             key_icon);
-    } else if(key_char != 0) {
-        char key_str[2] = {key_char, '\0'};
+    } else if(symbol >= HID_KEYBOARD_SYMBOL_GLYPH) {
+        // Glyphs fill the inside of the key
+        canvas_draw_xbm(
+            canvas,
+            MARGIN_LEFT + x * (KEY_WIDTH + KEY_PADDING) + 2,
+            MARGIN_TOP + y * (KEY_HEIGHT + KEY_PADDING) + 1,
+            HID_KEYBOARD_GLYPH_WIDTH,
+            HID_KEYBOARD_GLYPH_HEIGHT,
+            hid_keyboard_get_glyph(symbol)->rows);
+    } else if(symbol != 0) {
+        char key_str[2] = {(char)symbol, '\0'};
         // Small letters and low punctuation look centered one pixel higher
-        bool is_low = (key_char >= 'a' && key_char <= 'z') || strchr(" ;,.-", key_char) != NULL;
+        bool is_low = (symbol >= 'a' && symbol <= 'z') || strchr(";,.-", symbol) != NULL;
 
         canvas_draw_str_aligned(
             canvas,
@@ -362,10 +325,9 @@ static void hid_keyboard_draw_callback(Canvas* canvas, void* context) {
     elements_scrollbar(canvas, initY, 3);
 
     for(uint8_t y = initY; y < ROW_COUNT; y++) {
-        const HidKeyboardKey* keyboardKeyRow = hid_keyboard_keyset[y];
         uint8_t x = 0;
         for(uint8_t i = 0; i < COLUMN_COUNT; i++) {
-            HidKeyboardKey key = keyboardKeyRow[i];
+            HidKeyboardKey key = hid_keyboard_get_key(model, i, y);
             // Select when the button is hovered
             // Select if the button is hovered within its width
             // Select if back is clicked and its the backspace key
@@ -384,8 +346,9 @@ static void hid_keyboard_draw_callback(Canvas* canvas, void* context) {
     }
 
     // Active keyboard-layout badge (e.g. "US", "DE") drawn as a small inverted
-    // tag in the top-right corner, on top of the keys.
-    if(model->layout_badge[0] != '\0') {
+    // tag in the top-right corner. It is on top of the Backspace key, so leave it
+    // out when another key is there.
+    if(initY == 1 && model->layout_badge[0] != '\0') {
         canvas_set_font(canvas, FontSecondary);
         uint8_t text_width = canvas_string_width(canvas, model->layout_badge);
         uint8_t box_width = text_width + 4;
@@ -398,7 +361,7 @@ static void hid_keyboard_draw_callback(Canvas* canvas, void* context) {
         canvas_draw_str_aligned(
             canvas,
             box_x + box_width / 2,
-            box_height / 2,
+            (box_height + 1) / 2,
             AlignCenter,
             AlignCenter,
             model->layout_badge);
@@ -406,8 +369,7 @@ static void hid_keyboard_draw_callback(Canvas* canvas, void* context) {
 }
 
 static uint8_t hid_keyboard_get_selected_key(HidKeyboardModel* model) {
-    HidKeyboardKey key = hid_keyboard_keyset[model->y][model->x];
-    return key.value;
+    return hid_keyboard_get_key(model, model->x, model->y).value;
 }
 
 static void hid_keyboard_get_select_key(HidKeyboardModel* model, HidKeyboardPoint delta) {
@@ -415,12 +377,12 @@ static void hid_keyboard_get_select_key(HidKeyboardModel* model, HidKeyboardPoin
     do {
         const int delta_sum = model->y + delta.y;
         model->y = delta_sum < 0 ? ROW_COUNT - 1 : delta_sum % ROW_COUNT;
-    } while(delta.y != 0 && hid_keyboard_keyset[model->y][model->x].value == 0);
+    } while(delta.y != 0 && hid_keyboard_get_key(model, model->x, model->y).value == 0);
 
     do {
         const int delta_sum = model->x + delta.x;
         model->x = delta_sum < 0 ? COLUMN_COUNT - 1 : delta_sum % COLUMN_COUNT;
-    } while(delta.x != 0 && hid_keyboard_keyset[model->y][model->x].width ==
+    } while(delta.x != 0 && hid_keyboard_get_key(model, model->x, model->y).width ==
                                 0); // Skip zero width keys, pretend they are one key
 }
 
@@ -446,13 +408,18 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                     // Toggle the modifier key when clicked, and click the key
                     Hid* hid = hid_keyboard->hid;
                     if(model->last_key_code == HID_KEYBOARD_L_SHIFT) {
-                        model->shift = !model->shift;
-                        // With a layout loaded, Shift selects the shifted
-                        // character and the shift modifier is encoded per key
-                        // press, so it is not held on the host here. In the US
-                        // default it stays a held modifier (unchanged).
+                        // Normal, Shift, and AltGr if the layout uses it
+                        model->level++;
+                        if(model->level > HidKeyboardLevelAltGr ||
+                           (model->level == HidKeyboardLevelAltGr && !model->symbols.has_alt_gr)) {
+                            model->level = HidKeyboardLevelNormal;
+                        }
+                        // With a layout loaded, the modifiers are part of each key
+                        // press, so they are not held on the host here. In the US
+                        // default, Shift stays a held modifier.
                         if(!hid->keyboard_layout_loaded) {
-                            hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_SHIFT, model->shift);
+                            hid_keyboard_modifier_set(
+                                hid, KEY_MOD_LEFT_SHIFT, model->level == HidKeyboardLevelShift);
                         }
                     } else if(model->last_key_code == HID_KEYBOARD_L_ALT) {
                         model->alt = !model->alt;
@@ -464,21 +431,16 @@ static void hid_keyboard_process(HidKeyboard* hid_keyboard, InputEvent* event) {
                         model->gui = !model->gui;
                         hid_keyboard_modifier_set(hid, KEY_MOD_LEFT_GUI, model->gui);
                     } else {
-                        const HidKeyboardKey* selected = &hid_keyboard_keyset[model->y][model->x];
-                        uint16_t code = selected->value;
+                        HidKeyboardKey selected = hid_keyboard_get_key(model, model->x, model->y);
+                        uint16_t code = selected.value;
 
                         if(hid->keyboard_layout_loaded) {
-                            // Space (32) and the keys without a character are in
-                            // the same place on every layout.
-                            char ch = model->layout_chars[(
-                                uint8_t)hid_keyboard_us_char(selected, model->shift)];
-                            if(ch > ' ') {
-                                // Ctrl/Alt/Gui remain held via their toggles;
-                                // Shift/AltGr come from the layout entry itself.
-                                code = hid->keyboard_layout[(uint8_t)ch];
-                            } else if(model->shift) {
-                                // Apply Shift momentarily, since it is not held
-                                // on the host in this mode.
+                            // Ctrl/Alt/Gui remain held via their toggles
+                            if(selected.icon == NULL && code != HID_KEYBOARD_SPACEBAR) {
+                                code = hid_keyboard_symbols_get_code(
+                                    &model->symbols, hid->keyboard_layout, code, model->level);
+                            } else if(model->level == HidKeyboardLevelShift) {
+                                // Space, arrows, Enter and so on
                                 code |= KEY_MOD_LEFT_SHIFT;
                             }
                         }
@@ -529,7 +491,7 @@ static bool hid_keyboard_input_callback(InputEvent* event, void* context) {
             hid_keyboard->view,
             HidKeyboardModel * model,
             {
-                model->shift = false;
+                model->level = HidKeyboardLevelNormal;
                 model->alt = false;
                 model->ctrl = false;
                 model->gui = false;
@@ -558,7 +520,7 @@ HidKeyboard* hid_keyboard_alloc(Hid* bt_hid) {
         {
             model->y = 1;
             snprintf(model->layout_badge, sizeof(model->layout_badge), "US");
-            hid_keyboard_map_layout(NULL, model->layout_chars);
+            hid_keyboard_symbols_load(&model->symbols, NULL, NULL);
         },
         true);
 
@@ -595,9 +557,11 @@ void hid_keyboard_set_layout(HidKeyboard* hid_keyboard, const char* badge) {
         HidKeyboardModel * model,
         {
             snprintf(model->layout_badge, sizeof(model->layout_badge), "%s", badge);
-            hid_keyboard_map_layout(
-                hid->keyboard_layout_loaded ? hid->keyboard_layout : NULL, model->layout_chars);
-            model->shift = false;
+            hid_keyboard_symbols_load(
+                &model->symbols,
+                hid->keyboard_layout_loaded ? hid->keyboard_layout : NULL,
+                furi_string_get_cstr(hid->keyboard_layout_path));
+            model->level = HidKeyboardLevelNormal;
             model->alt = false;
             model->ctrl = false;
             model->gui = false;
