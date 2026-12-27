@@ -20,7 +20,7 @@ Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/fli
 
 - **Keynote, Keynote Vertical**: Left/Right previous/next slide, Up/Down volume, OK is Space, Back is Backspace and "back"
 - **Reveal**: For [reveal.js](https://revealjs.com/). Arrow keys, including Up/Down for vertical slides; OK is Space; Back is Backspace and "back". Hold Up for full screen, Down for a black screen, Left for Esc (overview).
-- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again. A badge in the top-right corner shows the active keyboard layout (US by default).
+- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again. On the Keyboard screen, a badge in the top-right corner shows the active layout (US by default).
 - **Keyboard Layout**: Pick the keyboard layout the connected device uses, so the on-screen keys show and type the right characters on a non-US device. See below.
 - **Media**: Up/Down volume, Left/Right track, OK play/pause
 - **Media (Android)**: For Android apps that ignore the Media screen. Volume and Left/Right are sent as keyboard keys, so Left/Right are arrow keys.
@@ -45,7 +45,8 @@ The app remembers your choice; USB Remote and Bluetooth Remote each have their o
 
 The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD card. The firmware comes with them.
 
-- The files only contain the characters of a US keyboard, so letters such as ö are not shown. Their keys have the characters that need AltGr, such as @, or a key that the Flipper's keyboard does not have.
+- The files only contain the characters of a US keyboard, so letters such as ö are never shown. Their keys are either blank or show a character that would otherwise be missing, such as @, which needs AltGr on many layouts.
+- The layout only changes the Keyboard screen. Shortcuts on other screens, such as PushToTalk, still assume a US layout.
 - A blank key types whatever the device has in that place.
 - On some layouts, characters such as ^ and ~ only appear after you press Space.
 
