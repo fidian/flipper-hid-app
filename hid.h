@@ -18,6 +18,7 @@
 #include <gui/modules/submenu.h>
 #include <gui/modules/dialog_ex.h>
 #include <gui/modules/popup.h>
+#include <dialogs/dialogs.h>
 #include "views/hid_keynote.h"
 #include "views/hid_reveal.h"
 #include "views/hid_keyboard.h"
@@ -49,6 +50,16 @@ struct Hid {
     Submenu* submenu;
     DialogEx* dialog;
     Popup* popup;
+    DialogsApp* dialogs;
+    // Keyboard layout, parsed from a Flipper BadUSB ".kl" file: a table of 128
+    // little-endian uint16 HID codes indexed by ASCII character, where each value
+    // is a HID keycode (low byte) OR'd with KEY_MOD_* modifier bits (high byte) -
+    // the same format the firmware's own BadUSB uses. When keyboard_layout_loaded
+    // is false the built-in US key positions are used instead.
+    uint16_t keyboard_layout[128];
+    bool keyboard_layout_loaded;
+    char keyboard_layout_badge[8];
+    FuriString* keyboard_layout_path;
     HidKeynote* hid_keynote;
     HidReveal* hid_reveal;
     HidKeyboard* hid_keyboard;
@@ -66,6 +77,13 @@ struct Hid {
 };
 
 void bt_hid_remove_pairing(Hid* app);
+
+// Keyboard layout handling (see keyboard_layout.c).
+void hid_layout_reset(Hid* app);
+bool hid_layout_load(Hid* app, const char* path);
+void hid_layout_select(Hid* app);
+void hid_layout_settings_load(Hid* app);
+void hid_layout_settings_save(Hid* app);
 
 void hid_hal_keyboard_press(Hid* instance, uint16_t event);
 void hid_hal_keyboard_release(Hid* instance, uint16_t event);

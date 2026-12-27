@@ -20,7 +20,8 @@ Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/fli
 
 - **Keynote, Keynote Vertical**: Left/Right previous/next slide, Up/Down volume, OK is Space, Back is Backspace and "back"
 - **Reveal**: For [reveal.js](https://revealjs.com/). Arrow keys, including Up/Down for vertical slides; OK is Space; Back is Backspace and "back". Hold Up for full screen, Down for a black screen, Left for Esc (overview).
-- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again.
+- **Keyboard, Numpad**: Arrows pick a key, OK types it, Back is Backspace. Shift, Ctrl, Alt and Cmd stay on until pressed again. On the Keyboard screen, a badge in the top-right corner shows the active layout (US by default).
+- **Keyboard Layout**: Pick the keyboard layout the connected device uses, so the on-screen keys show and type the right characters on a non-US device. See below.
 - **Media**: Up/Down volume, Left/Right track, OK play/pause
 - **Media (Android)**: For Android apps that ignore the Media screen. Volume and Left/Right are sent as keyboard keys, so Left/Right are arrow keys.
 - **Apple Music macOS**: Like Media, with Apple Music's own volume shortcuts
@@ -32,9 +33,22 @@ Hold Back to leave a screen; see the [screenshots](https://github.com/fidian/fli
 - **Mouse Jiggler Stealth**: OK start/stop, Up/Down shortest wait, Left/Right longest wait; moves are random
 - **PushToTalk**: Pick a system and meeting app, then hold OK to talk, Back toggles mute. Hold Left for help.
 
-The keyboard shows a US layout. The Flipper sends key positions, so a device set to another layout types that layout's characters. To match the screen, choose a US layout for the Flipper on that device.
-
 TikTok / YT Shorts works as a mouse, apart from volume. The phone has to accept a mouse. On an iPhone, turn on AssistiveTouch (Settings > Accessibility > Touch); without it only the volume works.
+
+## Keyboard layout
+
+The Flipper sends key positions, not characters. The connected device turns them into characters with its own keyboard layout, so the two layouts have to match. With a US layout on the Flipper and a German one on the device, pressing z types y.
+
+Choose the device's layout in **Keyboard Layout**, and the keys on the Flipper's screen move to where that layout has them. With de-DE.kl, z is between t and u. The device never tells the Flipper which layout it uses, so the app cannot choose it for you.
+
+The app remembers your choice; USB Remote and Bluetooth Remote each have their own. Without one, the keyboard is US. To go back to US, choose en-US.kl.
+
+The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD card. The firmware comes with them.
+
+- The files only contain the characters of a US keyboard, so letters such as ö are never shown. Their keys are either blank or show a character that would otherwise be missing, such as @, which needs AltGr on many layouts.
+- The layout only changes the Keyboard screen. Shortcuts on other screens, such as PushToTalk, still assume a US layout.
+- A blank key types whatever the device has in that place.
+- On some layouts, characters such as ^ and ~ only appear after you press Space.
 
 ## Building
 
@@ -43,7 +57,7 @@ Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), then run the
 - **ufbt update --channel=release** gets the SDK.
 - **ufbt** writes hid_usb.fap and hid_ble.fap to the dist folder.
 - **ufbt lint** checks formatting.
-- **ufbt launch APPSRC=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
+- **ufbt launch APPID=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
 
 ## License
 

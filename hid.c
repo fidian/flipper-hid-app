@@ -76,6 +76,14 @@ Hid* hid_alloc() {
     // Notifications
     app->notifications = furi_record_open(RECORD_NOTIFICATION);
 
+    // Dialogs (used by the keyboard-layout file picker)
+    app->dialogs = furi_record_open(RECORD_DIALOGS);
+
+    // Keyboard layout: default to the built-in US map, then restore any
+    // previously chosen ".kl" layout.
+    app->keyboard_layout_path = furi_string_alloc();
+    hid_layout_reset(app);
+
     // View dispatcher
     app->view_dispatcher = view_dispatcher_alloc();
     view_dispatcher_set_event_callback_context(app->view_dispatcher, app);
@@ -173,6 +181,11 @@ Hid* hid_alloc() {
     view_dispatcher_add_view(
         app->view_dispatcher, HidViewPushToTalk, hid_ptt_get_view(app->hid_ptt));
 
+    // Restore the persisted keyboard layout now that the keyboard view exists,
+    // and show its badge.
+    hid_layout_settings_load(app);
+    hid_keyboard_set_layout(app->hid_keyboard, app->keyboard_layout_badge);
+
     return app;
 }
 
@@ -228,8 +241,11 @@ void hid_free(Hid* app) {
     app->notifications = NULL;
     furi_record_close(RECORD_BT);
     app->bt = NULL;
+    furi_record_close(RECORD_DIALOGS);
+    app->dialogs = NULL;
 
     // Free rest
+    furi_string_free(app->keyboard_layout_path);
     free(app);
 }
 
