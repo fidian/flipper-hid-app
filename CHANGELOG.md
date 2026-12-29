@@ -1,6 +1,7 @@
 v1.3:
 - New name: USB Remote is now Keymote USB, and Bluetooth Remote is now Keymote Bluetooth. They no longer share an app ID with the Remote app in the official firmware.
-- They install as new apps. Choose your keyboard layout again; for Bluetooth, remove the old "Control" or "Remote" device and pair again.
+- They install as new apps. Choose your keyboard layout again; for Bluetooth, pair again, and if you used version 1.2, remove the old "Remote" device first.
+- Bluetooth: no longer moves an old pairing file that belongs to the Remote app in the firmware.
 - Credit all the authors: the Flipper Zero, Unleashed and Momentum teams, Tyler Akins, Florian Klien and whatshu.
 
 v1.2:

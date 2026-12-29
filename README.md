@@ -2,7 +2,7 @@
 
 Turns a Flipper Zero into a remote control, keyboard and mouse for a computer, phone or tablet. It comes as two apps: **Keymote USB** and **Keymote Bluetooth**.
 
-Keymote started as the Remote app in the [official firmware](https://github.com/flipperdevices/flipperzero-firmware), written by the Flipper Zero team. The Unleashed and Momentum teams added more screens, and Keymote builds on their version, with changes by Tyler Akins, Florian Klien and whatshu. It runs on stock firmware, next to the built-in Remote app.
+Keymote started as the Remote app in the [official firmware](https://github.com/flipperdevices/flipperzero-firmware), written by the Flipper Zero team. The Unleashed and Momentum teams added more screens and features, and Keymote builds on their version, with changes by Tyler Akins, Florian Klien and whatshu. It runs on stock firmware, next to the built-in Remote app.
 
 ## Install
 
@@ -14,7 +14,7 @@ For Bluetooth, open Keymote Bluetooth on the Flipper, then pair with "Remote" fo
 
 ## Coming from USB Remote or Bluetooth Remote
 
-Up to version 1.2, these apps were called USB Remote and Bluetooth Remote. Keymote installs as new apps, so it does not take over their settings: choose your keyboard layout again. For Bluetooth, remove the old "Control" or "Remote" entry from your phone or computer, then pair again.
+Up to version 1.2, these apps were called USB Remote and Bluetooth Remote. Keymote installs as new apps, so it does not take over their settings: choose your keyboard layout again. For Bluetooth, pair again. If you used version 1.2, first remove the old "Remote" entry from your phone or computer. You can also remove "Control", unless you still use the built-in Remote app.
 
 ## Controls
 
