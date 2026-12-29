@@ -1,18 +1,20 @@
-# HID App for Flipper Zero
+# Keymote
 
-Turns a Flipper Zero into a remote control, keyboard and mouse for a computer, phone or tablet. It builds as two apps: **USB Remote** and **Bluetooth Remote**.
+Turns a Flipper Zero into a remote control, keyboard and mouse for a computer, phone or tablet. It comes as two apps: **Keymote USB** and **Keymote Bluetooth**.
 
-This is the HID app from [Momentum firmware](https://github.com/Next-Flip/Momentum-Firmware), itself based on the [official firmware's](https://github.com/flipperdevices/flipperzero-firmware) app, packaged to run on stock firmware.
+Keymote started as the Remote app in the [official firmware](https://github.com/flipperdevices/flipperzero-firmware), written by the Flipper Zero team. The Unleashed and Momentum teams added more screens, and Keymote builds on their version, with changes by Tyler Akins, Florian Klien and whatshu. It runs on stock firmware, next to the built-in Remote app.
 
 ## Install
 
-Install [USB Remote](https://lab.flipper.net/apps/hid_usb) or [Bluetooth Remote](https://lab.flipper.net/apps/hid_ble) from the Flipper Apps Catalog, on the web or in the mobile app.
+Install [Keymote USB](https://lab.flipper.net/apps/keymote_usb) or [Keymote Bluetooth](https://lab.flipper.net/apps/keymote_ble) from the Flipper Apps Catalog, on the web or in the mobile app.
 
-To install a file you built yourself, copy hid_usb.fap to apps/USB or hid_ble.fap to apps/Bluetooth on the SD card.
+To install a file you built yourself, copy keymote_usb.fap to apps/USB or keymote_ble.fap to apps/Bluetooth on the SD card.
 
-For Bluetooth, open Bluetooth Remote on the Flipper, then pair with "Remote" followed by your Flipper's name. "Bluetooth Unpairing" in the menu forgets every paired device.
+For Bluetooth, open Keymote Bluetooth on the Flipper, then pair with "Remote" followed by your Flipper's name. "Bluetooth Unpairing" in the menu forgets every paired device.
 
-Version 1.2 shows up as a new Bluetooth device: remove the old "Control" entry from your phone or computer and pair again.
+## Coming from USB Remote or Bluetooth Remote
+
+Up to version 1.2, these apps were called USB Remote and Bluetooth Remote. Keymote installs as new apps, so it does not take over their settings: choose your keyboard layout again. For Bluetooth, remove the old "Control" or "Remote" entry from your phone or computer, then pair again.
 
 ## Controls
 
@@ -41,7 +43,7 @@ The Flipper sends key positions, not characters. The connected device turns them
 
 Choose the device's layout in **Keyboard Layout**, and the keys on the Flipper's screen move to where that layout has them. With de-DE.kl, z is between t and u. The device never tells the Flipper which layout it uses, so the app cannot choose it for you.
 
-The app remembers your choice; USB Remote and Bluetooth Remote each have their own. Without one, the keyboard is US. To go back to US, choose en-US.kl.
+The app remembers your choice; Keymote USB and Keymote Bluetooth each have their own. Without one, the keyboard is US. To go back to US, choose en-US.kl.
 
 The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD card. The firmware comes with them.
 
@@ -57,9 +59,9 @@ The layouts are the files that Bad USB uses, in badusb/assets/layouts on the SD 
 Install [ufbt](https://github.com/flipperdevices/flipperzero-ufbt), then run these in this folder:
 
 - **ufbt update --channel=release** gets the SDK.
-- **ufbt** writes hid_usb.fap and hid_ble.fap to the dist folder.
+- **ufbt** writes keymote_usb.fap and keymote_ble.fap to the dist folder.
 - **ufbt lint** checks formatting.
-- **ufbt launch APPID=hid_usb** (or hid_ble) installs and starts one app on a connected Flipper.
+- **ufbt launch APPID=keymote_usb** (or keymote_ble) installs and starts one app on a connected Flipper.
 
 ## License
 

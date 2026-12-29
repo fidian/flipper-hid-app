@@ -1,3 +1,8 @@
+v1.3:
+- New name: USB Remote is now Keymote USB, and Bluetooth Remote is now Keymote Bluetooth. They no longer share an app ID with the Remote app in the official firmware.
+- They install as new apps. Choose your keyboard layout again; for Bluetooth, remove the old "Control" or "Remote" device and pair again.
+- Credit all the authors: the Flipper Zero, Unleashed and Momentum teams, Tyler Akins, Florian Klien and whatshu.
+
 v1.2:
 - New Keyboard Layout screen: choose the layout of the connected device, and the Keyboard screen shows and types the right characters (#4). That includes letters such as ö and é, accent keys and AltGr. It uses the Flipper's Bad USB layout files.
 - New Reveal screen for reveal.js presentations, by flowolf (#2).
